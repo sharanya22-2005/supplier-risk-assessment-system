@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoGuard SRM — Intelligent Supplier Due Diligence & Risk Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white font-bold text-xl shadow">
+          AG
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900">AutoGuard SRM</h1>
+        <p class="text-sm text-slate-500">Intelligent Supplier Due Diligence &amp; Risk Assessment</p>
+      </div>
+
+      <div id="login-error" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Work Email</label>
+          <input id="login-email" type="email" required placeholder="rajesh.mgr@automfg.com"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••••"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" />
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow transition text-sm">
+          Sign In to Procurement Portal
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-100 space-y-2">
+        <p class="text-xs font-medium text-slate-400 text-center">Quick Demo Access (1-Click Fill)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="fillDemoLogin('rajesh.mgr@automfg.com', 'Manager@123')"
+            class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 rounded-lg border border-slate-200 transition">
+            Procurement Manager
+          </button>
+          <button type="button" onclick="fillDemoLogin('admin@automfg.com', 'Admin@123')"
+            class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 rounded-lg border border-slate-200 transition">
+            System Administrator
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navbar -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-white">AG</div>
+          <div>
+            <span class="font-bold text-lg tracking-tight">AutoGuard SRM</span>
+            <span class="hidden sm:inline-block ml-2 text-xs bg-slate-800 text-indigo-300 px-2 py-0.5 rounded-full">
+              200+ Vendor Risk Engine
+            </span>
+          </div>
+        </div>
+
+        <nav class="flex items-center space-x-1 sm:space-x-2">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard"
+            class="nav-btn px-3 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">
+            Dashboard
+          </button>
+          <button onclick="switchTab('directory')" id="nav-directory"
+            class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
+            Suppliers Directory
+          </button>
+          <button onclick="switchTab('onboard')" id="nav-onboard"
+            class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
+            + Onboard Supplier
+          </button>
+          <button onclick="switchTab('admin')" id="nav-admin"
+            class="hidden nav-btn px-3 py-2 rounded-lg text-sm font-medium text-amber-300 hover:bg-slate-800">
+            Admin Settings
+          </button>
+        </nav>
+
+        <div class="flex items-center space-x-3">
+          <div class="text-right hidden md:block">
+            <div id="user-name-badge" class="text-sm font-semibold leading-tight"></div>
+            <div id="user-role-badge" class="text-xs text-indigo-300"></div>
+          </div>
+          <button onclick="handleLogout()"
+            class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-rose-600 rounded-lg border border-slate-700 transition">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center space-x-2"></div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- TAB 1: EXECUTIVE DASHBOARD -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Procurement Risk Overview</h2>
+            <p class="text-sm text-slate-500">Live due diligence posture across all registered automobile suppliers</p>
+          </div>
+          <button onclick="switchTab('onboard')"
+            class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm">
+            + Register New Supplier
+          </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="quickFilterDirectory('All', 'All')" class="cursor-pointer bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-400 transition">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Suppliers</div>
+            <div id="kpi-total" class="mt-2 text-3xl font-extrabold text-slate-900">—</div>
+            <div class="mt-1 text-xs text-slate-500">Click to view complete directory &rarr;</div>
+          </div>
+
+          <div onclick="quickFilterDirectory('All', 'Approved')" class="cursor-pointer bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-emerald-400 transition">
+            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Approved Vendors</div>
+            <div id="kpi-approved" class="mt-2 text-3xl font-extrabold text-emerald-700">—</div>
+            <div class="mt-1 text-xs text-slate-500">Cleared for active POs &rarr;</div>
+          </div>
+
+          <div onclick="quickFilterDirectory('All', 'Pending Review')" class="cursor-pointer bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-amber-400 transition">
+            <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending Review</div>
+            <div id="kpi-pending" class="mt-2 text-3xl font-extrabold text-amber-600">—</div>
+            <div class="mt-1 text-xs text-slate-500">Awaiting verification or decision &rarr;</div>
+          </div>
+
+          <div onclick="quickFilterDirectory('High Risk', 'All')" class="cursor-pointer bg-white p-5 rounded-xl border border-rose-200 bg-rose-50/30 shadow-sm hover:border-rose-400 transition">
+            <div class="text-xs font-semibold uppercase tracking-wider text-rose-600">High-Risk Flagged</div>
+            <div id="kpi-high-risk" class="mt-2 text-3xl font-extrabold text-rose-600">—</div>
+            <div class="mt-1 text-xs text-rose-700">Immediate due diligence required &rarr;</div>
+          </div>
+        </div>
+
+        <!-- Risk Distribution & Category Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-800">AI Risk Classification Breakdown</h3>
+            <div id="risk-bars" class="space-y-4"></div>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-800">Supply Category Exposure</h3>
+            <div id="category-cards" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- High-Risk Priority Alerts -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800">Priority High-Risk Alerts</h3>
+              <p class="text-xs text-slate-500">Suppliers flagged by AI for missing certifications, quality defects, or compliance gaps</p>
+            </div>
+            <button onclick="quickFilterDirectory('High Risk', 'All')" class="text-xs font-semibold text-indigo-600 hover:underline">
+              View All High-Risk &rarr;
+            </button>
+          </div>
+          <div id="alerts-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SUPPLIERS DIRECTORY & SEARCH/FILTER -->
+      <section id="tab-directory" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Supplier Directory</h2>
+            <p id="directory-count" class="text-sm text-slate-500">Loading suppliers...</p>
+          </div>
+          <button onclick="resetDirectoryFilters()" class="text-xs font-semibold text-slate-600 hover:text-indigo-600">
+            Reset All Filters
+          </button>
+        </div>
+
+        <!-- Multi-Criteria Filter Bar -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="filter-search" type="text" placeholder="Search supplier name, ID, reg no, city..."
+            oninput="loadDirectory()"
+            class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" />
+
+          <select id="filter-category" onchange="loadDirectory()"
+            class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+            <option value="All">All Categories</option>
+            <option value="Raw Materials">Raw Materials</option>
+            <option value="Spare Parts">Spare Parts</option>
+            <option value="Electronic Components">Electronic Components</option>
+          </select>
+
+          <select id="filter-risk" onchange="loadDirectory()"
+            class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+            <option value="All">All Risk Levels</option>
+            <option value="Low Risk">Low Risk</option>
+            <option value="Medium Risk">Medium Risk</option>
+            <option value="High Risk">High Risk</option>
+            <option value="Not Assessed">Not Assessed</option>
+          </select>
+
+          <select id="filter-status" onchange="loadDirectory()"
+            class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+            <option value="All">All Approval Statuses</option>
+            <option value="Approved">Approved</option>
+            <option value="Pending Review">Pending Review</option>
+            <option value="Pending">Pending</option>
+            <option value="Docs Requested">Docs Requested</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <!-- Directory Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3">Supplier</th>
+                <th class="px-4 py-3">Category &amp; Location</th>
+                <th class="px-4 py-3">Docs Verified</th>
+                <th class="px-4 py-3">AI Risk Score</th>
+                <th class="px-4 py-3">Approval Status</th>
+                <th class="px-4 py-3 text-right">Due Diligence</th>
+              </tr>
+            </thead>
+            <tbody id="directory-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: ONBOARD NEW SUPPLIER WIZARD -->
+      <section id="tab-onboard" class="hidden max-w-3xl mx-auto space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Onboard &amp; Assess New Supplier</h2>
+          <p class="text-sm text-slate-500">Complete profile registration, compliance documents, and capability evaluation in one guided flow.</p>
+        </div>
+
+        <form id="onboard-form" class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm space-y-6">
+          <!-- Step 1: Business Profile -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600 border-b pb-2">
+              1. Supplier Business Profile
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Company Legal Name *</label>
+                <input id="ob-name" type="text" required placeholder="e.g., Dakshin Precision Gears Pvt. Ltd."
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Business Registration No. *</label>
+                <input id="ob-reg" type="text" required placeholder="e.g., REG-AUTO-9942"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Supply Category *</label>
+                <select id="ob-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                  <option value="Raw Materials">Raw Materials</option>
+                  <option value="Spare Parts">Spare Parts</option>
+                  <option value="Electronic Components">Electronic Components</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Plant / Headquarter Location *</label>
+                <input id="ob-location" type="text" required placeholder="e.g., Pune, Maharashtra"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Contact Person *</label>
+                <input id="ob-contact" type="text" required placeholder="e.g., Vikram Deshmukh"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Email &amp; Phone *</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="ob-email" type="email" required placeholder="vendor@company.in"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                  <input id="ob-phone" type="text" required placeholder="+91-9876543210"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Compliance Document Checklist -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600 border-b pb-2">
+              2. Compliance Document Verification
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="flex items-start space-x-2.5 p-3 border rounded-lg cursor-pointer hover:bg-slate-50">
+                <input id="ob-gst" type="checkbox" checked class="mt-1 rounded text-indigo-600" />
+                <div class="text-xs">
+                  <div class="font-bold text-slate-800">GST Registration</div>
+                  <div class="text-slate-500">Valid tax certificate</div>
+                </div>
+              </label>
+
+              <label class="flex items-start space-x-2.5 p-3 border rounded-lg cursor-pointer hover:bg-slate-50">
+                <input id="ob-license" type="checkbox" checked class="mt-1 rounded text-indigo-600" />
+                <div class="text-xs">
+                  <div class="font-bold text-slate-800">Business License</div>
+                  <div class="text-slate-500">Factory &amp; trade permit</div>
+                </div>
+              </label>
+
+              <label class="flex items-start space-x-2.5 p-3 border rounded-lg cursor-pointer hover:bg-slate-50">
+                <input id="ob-certs" type="checkbox" checked class="mt-1 rounded text-indigo-600" />
+                <div class="text-xs">
+                  <div class="font-bold text-slate-800">Mandatory Certifications</div>
+                  <div class="text-slate-500">IATF 16949 / ISO 9001</div>
+                </div>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input id="ob-gst-num" type="text" placeholder="GSTIN (e.g., 27AABCU9603R1ZM)"
+                class="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              <input id="ob-cert-details" type="text" placeholder="Certification IDs (e.g., IATF 16949:2016)"
+                class="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <!-- Step 3: Capability & Performance Assessment -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600 border-b pb-2">
+              3. Operational &amp; Financial Assessment
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Delivery Capability (1-10)</label>
+                <input id="ob-deliv-cap" type="number" min="1" max="10" value="8" required
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">On-Time Delivery Rate (%)</label>
+                <input id="ob-otd" type="number" min="0" max="100" step="0.5" value="94" required
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Quality Complaints Count</label>
+                <input id="ob-complaints" type="number" min="0" value="0" required
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Quality Audit Rating (1-10)</label>
+                <input id="ob-qual-rating" type="number" min="1" max="10" value="8" required
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Financial Stability</label>
+                <select id="ob-finance" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                  <option value="Strong">Strong</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Weak">Weak</option>
+                </select>
+              </div>
+              <div class="flex items-center pt-5">
+                <label class="flex items-center space-x-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input id="ob-min-comp" type="checkbox" checked class="rounded text-indigo-600" />
+                  <span>Meets Minimum Compliance</span>
+                </label>
+              </div>
+            </div>
+            <textarea id="ob-notes" rows="2" placeholder="Optional auditor observations..."
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+          </div>
+
+          <div class="flex justify-end space-x-3 pt-2">
+            <button type="button" onclick="switchTab('directory')"
+              class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
+              Cancel
+            </button>
+            <button type="submit"
+              class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow text-sm">
+              Register &amp; Run AI Risk Assessment
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 4: ADMINISTRATOR CONSOLE -->
+      <section id="tab-admin" class="hidden max-w-4xl mx-auto space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Administrator Console</h2>
+          <p class="text-sm text-slate-500">Configure AI risk classification thresholds and manage procurement team access.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-800">AI Risk Engine Thresholds</h3>
+            <p class="text-xs text-slate-500">Adjust score cutoffs used to classify suppliers into Low, Medium, and High Risk.</p>
+            <form id="risk-config-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Medium Risk Minimum Score (0-100)</label>
+                <input id="cfg-med" type="number" min="5" max="90" required
+                  class="w-full px-3 py-2 border rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">High Risk Minimum Score (0-100)</label>
+                <input id="cfg-high" type="number" min="10" max="100" required
+                  class="w-full px-3 py-2 border rounded-lg text-sm" />
+              </div>
+              <button type="submit"
+                class="px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold rounded-lg transition">
+                Save Thresholds
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-800">Authorized System Users</h3>
+            <div id="admin-users-list" class="divide-y divide-slate-100 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SUPPLIER DUE DILIGENCE & APPROVAL DRAWER MODAL -->
+  <div id="review-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+      <div class="flex items-start justify-between border-b pb-4">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span id="modal-sup-code" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700"></span>
+            <span id="modal-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="modal-sup-name" class="text-xl font-bold text-slate-900 mt-1"></h3>
+          <p id="modal-sup-meta" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- Explainable AI Risk Box -->
+      <div id="modal-risk-box" class="p-4 rounded-xl border space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider">Explainable AI Risk Classification</span>
+          <span id="modal-risk-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+        </div>
+        <ul id="modal-risk-reasons" class="list-disc pl-5 text-sm space-y-1"></ul>
+        <div id="modal-risk-factors" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+
+      <!-- Document Verification & Re-Assessment Controls -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Compliance Documents</h4>
+          <label class="flex items-center space-x-2 text-sm">
+            <input id="m-doc-gst" type="checkbox" class="rounded text-indigo-600" />
+            <span>GST Registration Verified</span>
+          </label>
+          <label class="flex items-center space-x-2 text-sm">
+            <input id="m-doc-lic" type="checkbox" class="rounded text-indigo-600" />
+            <span>Business License Verified</span>
+          </label>
+          <label class="flex items-center space-x-2 text-sm">
+            <input id="m-doc-cert" type="checkbox" class="rounded text-indigo-600" />
+            <span>Mandatory Certifications (IATF/ISO)</span>
+          </label>
+          <button type="button" onclick="saveModalDocuments()"
+            class="w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg">
+            Update Documents &amp; Recalculate Risk
+          </button>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
+          <h4 class="font-bold uppercase tracking-wider text-slate-700">Operational Metrics</h4>
+          <div id="modal-metrics-summary" class="space-y-1.5 text-slate-700"></div>
+        </div>
+      </div>
+
+      <!-- Procurement Manager Approval Decision -->
+      <form id="modal-decision-form" class="p-4 bg-indigo-50/60 border border-indigo-100 rounded-xl space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-900">Procurement Manager Approval Workflow</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <select id="m-decision-select" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium">
+            <option value="Approved">Approve Supplier</option>
+            <option value="Docs Requested">Request Additional Documents</option>
+            <option value="Rejected">Reject Supplier</option>
+          </select>
+          <input id="m-decision-remarks" type="text" required placeholder="Enter audit remarks (required)..."
+            class="sm:col-span-2 px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white" />
+        </div>
+        <div class="flex justify-end">
+          <button type="submit"
+            class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm">
+            Submit Final Decision
+          </button>
+        </div>
+      </form>
+
+      <!-- Audit Log History -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Audit Decision History</h4>
+        <div id="modal-audit-logs" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

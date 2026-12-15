@@ -1,4 +1,4 @@
-﻿import enum
+import enum
 from datetime import datetime, timezone
 from sqlalchemy import (
     Column,
@@ -110,10 +110,10 @@ class SupplierAssessment(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     supplier_id = Column(Integer, ForeignKey("suppliers.id", ondelete="CASCADE"), unique=True, nullable=False)
-    delivery_capability_score = Column(Integer, nullable=False)  # 1-10
-    on_time_delivery_rate = Column(Float, nullable=False)        # 0-100%
+    delivery_capability_score = Column(Integer, nullable=False)
+    on_time_delivery_rate = Column(Float, nullable=False)
     quality_complaints_count = Column(Integer, default=0, nullable=False)
-    quality_rating = Column(Integer, nullable=False)             # 1-10
+    quality_rating = Column(Integer, nullable=False)
     financial_stability_rating = Column(SQLEnum(FinancialStability), nullable=False)
     meets_minimum_compliance = Column(Boolean, default=True, nullable=False)
     assessor_notes = Column(Text, nullable=True)

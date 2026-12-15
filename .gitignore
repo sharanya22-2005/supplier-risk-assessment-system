@@ -1,16 +1,9 @@
-# Python
 __pycache__/
 *.py[cod]
 *$py.class
 venv/
 .env
-
-# Node / Frontend
-node_modules/
-dist/
-build/
+*.db
 .DS_Store
-
-# IDE
 .vscode/
 .idea/
