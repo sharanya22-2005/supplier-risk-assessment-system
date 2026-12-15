@@ -123,6 +123,33 @@ Each team member owns a dedicated module, folder path, and feature branch to pre
 
 ---
 
+## Authentication Integration
+
+Start the backend with:
+
+```powershell
+py -m uvicorn backend.app:app --reload --host 127.0.0.1 --port 8000
+```
+
+The login API is available at `POST /api/auth/login`; session restoration uses `GET /api/auth/me`, and logout uses `POST /api/auth/logout`. Authentication uses an HTTP-only, SameSite cookie and in-memory JWT revocation for logout. Set `JWT_SECRET`, `JWT_EXPIRATION_MINUTES`, `COOKIE_SAMESITE`, `ENVIRONMENT`, `CORS_ORIGINS`, and `DATABASE_URL` from `.env.example`.
+
+Protect FastAPI routes with reusable middleware from `backend/auth/security.py`:
+
+```python
+from fastapi import Depends
+from backend.auth.security import require_role
+
+@router.get("/admin-only")
+def admin_only(current_user: dict = Depends(require_role("Administrator"))):
+    return {"user_id": current_user["id"]}
+```
+
+Use `require_role("Procurement Manager")` for procurement operations. The frontend uses `AuthProvider`, `ProtectedRoute`, and the `/login`, `/admin`, `/manager`, and `/access-denied` routes.
+
+The SQLite-compatible auth repository is used by this workspace because SQLAlchemy compiled extensions are blocked by Windows application policy. Existing SQLAlchemy schema code remains in `database/models.py` and should be used by normal team environments with an supported Python runtime and SQLite/PostgreSQL dependency.
+
+---
+
 ## GitHub Collaboration Rules
 
 1. **Never push directly to `main`:** Always work on your assigned `feature/*` branch.

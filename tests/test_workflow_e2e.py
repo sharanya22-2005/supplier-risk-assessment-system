@@ -3,8 +3,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from backend.workflow.routes import router as workflow_router
 from backend.workflow.service import SUPPLIER_WORKFLOW_DB
+from backend.auth.routes import router as auth_router
+from backend.auth.security import initialize_auth_database, get_db_connection, hash_password
 
 app = FastAPI()
+app.include_router(auth_router)
 app.include_router(workflow_router)
 client = TestClient(app)
 
@@ -12,6 +15,26 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def clear_workflow_db():
     SUPPLIER_WORKFLOW_DB.clear()
+
+
+@pytest.fixture(autouse=True)
+def authenticate_manager():
+    initialize_auth_database()
+    connection = get_db_connection()
+    try:
+        connection.execute("DELETE FROM users")
+        connection.execute(
+            """
+            INSERT INTO users (user_code, full_name, email, password_hash, role, is_active, created_at)
+            VALUES (?, ?, ?, ?, ?, 1, datetime('now'))
+            """,
+            ("MGR-TEST", "Test Manager", "manager@test.local", hash_password("Manager@123!"), "Procurement Manager"),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+    login = client.post("/api/auth/login", json={"email": "manager@test.local", "password": "Manager@123!"})
+    assert login.status_code == 200
     yield
     SUPPLIER_WORKFLOW_DB.clear()
 

@@ -1,5 +1,5 @@
 ﻿import random
-import hashlib
+import bcrypt
 from datetime import datetime, timezone
 from database.connection import SessionLocal, init_db
 from database.models import (
@@ -43,7 +43,7 @@ CITIES = [
 
 
 def _hash_pw(raw: str) -> str:
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return bcrypt.hashpw(raw.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
 def _evaluate_seed_risk(docs: dict, assess: dict):
