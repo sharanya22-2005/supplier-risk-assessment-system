@@ -44,9 +44,12 @@ def validate_password_strength(password: str) -> bool:
 
 def normalize_role(role: str) -> str:
     value = str(role).replace("UserRole.", "")
-    if value.startswith("UserRole."):
-        value = value.split(".", 1)[1]
-    return "Administrator" if value == "Admin" else value
+    normalized = value.strip().replace("_", " ").casefold()
+    if normalized in ("admin", "administrator"):
+        return "Administrator"
+    if normalized == "procurement manager":
+        return "Procurement Manager"
+    return value
 
 
 def role_storage_value(role: str) -> str:

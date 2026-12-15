@@ -125,11 +125,28 @@ Each team member owns a dedicated module, folder path, and feature branch to pre
 
 ## Authentication Integration
 
-Start the backend with:
+From the repository root, install the Python dependencies and seed the demo users/database:
+
+```powershell
+py -m pip install -r requirements.txt
+py -m database.seed
+```
+
+In one terminal, start the backend:
 
 ```powershell
 py -m uvicorn backend.app:app --reload --host 127.0.0.1 --port 8000
 ```
+
+In a second terminal:
+
+```powershell
+Set-Location frontend
+npm.cmd install
+npm.cmd run dev
+```
+
+Open the frontend URL printed by Vite (normally `http://localhost:5173`). The Vite development proxy forwards `/api` requests to FastAPI on port `8000`. The seeded demonstration accounts are `admin@automfg.com` / `Admin@123` and `rajesh.mgr@automfg.com` / `Manager@123`. Use only for local demos and replace the sample accounts/passwords before deployment.
 
 The login API is available at `POST /api/auth/login`; session restoration uses `GET /api/auth/me`, and logout uses `POST /api/auth/logout`. Authentication uses an HTTP-only, SameSite cookie and in-memory JWT revocation for logout. Set `JWT_SECRET`, `JWT_EXPIRATION_MINUTES`, `COOKIE_SAMESITE`, `ENVIRONMENT`, `CORS_ORIGINS`, and `DATABASE_URL` from `.env.example`.
 
