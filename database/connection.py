@@ -1,8 +1,9 @@
-import os
+﻿import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./database/supplier_risk.db")
+default_db = "sqlite:////tmp/supplier_risk.db" if os.getenv("VERCEL") else "sqlite:///./database/supplier_risk.db"
+DATABASE_URL = os.getenv("DATABASE_URL", default_db)
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
